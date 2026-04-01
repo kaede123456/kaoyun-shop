@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 考研网盘云群</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{--p:#FF6B35;--pl:#FF8C42;--s:#07C160;--w:#FAAD14;--e:#FF4D4F;--bg:#f0f2f5;--t:#1A1A1A;--t2:#666;--t3:#999;--bd:#E8E8E8;--w:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans SC',-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.5;min-height:100vh}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:var(--w);border-radius:12px;padding:40px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo h1{font-size:24px;color:var(--p);margin-bottom:8px}
+.login-logo p{color:var(--t3);font-size:14px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.form-input{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;font-size:15px;font-family:inherit;transition:border-color .2s}
+.form-input:focus{outline:none;border-color:var(--p)}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+textarea.form-input{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 24px;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--pl)}
+.btn-d{background:var(--bg);color:var(--t)}
+.btn-s{background:var(--s);color:#fff}
+.btn-danger{background:var(--e);color:#fff}
+.btn-block{width:100%}
+.btn-sm{padding:6px 12px;font-size:13px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--w);border-right:1px solid var(--bd);flex-shrink:0}
+.sidebar-header{padding:20px;border-bottom:1px solid var(--bd)}
+.sidebar-logo{font-size:16px;font-weight:700;color:var(--p)}
+.sidebar-nav{padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;color:var(--t2);cursor:pointer;font-size:14px;border-right:3px solid transparent}
+.nav-item:hover{background:var(--bg);color:var(--t)}
+.nav-item.active{background:#FFF7F5;color:var(--p);border-right-color:var(--p)}
+.nav-item i{width:20px;text-align:center}
+.main{flex:1;padding:24px;overflow-y:auto}
+.topbar{background:var(--w);padding:16px 24px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.page-title{font-size:20px;font-weight:600}
+.user-info{display:flex;align-items:center;gap:12px}
+.avatar{width:36px;height:36px;background:var(--p);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.card{background:var(--w);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--w);border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+.stat-icon.or{background:#FFF0EB;color:var(--p)}
+.stat-icon.gr{background:#E6F7EF;color:var(--s)}
+.stat-value{font-size:28px;font-weight:700;margin-bottom:4px}
+.stat-label{font-size:13px;color:var(--t3)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--bd);font-size:14px}
+th{background:var(--bg);font-weight:500;color:var(--t2)}
+tr:hover{background:#FAFAFA}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.badge-gr{background:#E6F7EF;color:var(--s)}
+.badge-or{background:#FFF0EB;color:var(--p)}
+.badge-yl{background:#FFF7E6;color:var(--w)}
+.badge-gy{background:var(--bg);color:var(--t3)}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--w);border-radius:12px;width:90%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:18px;font-weight:600}
+.modal-close{background:none;border:none;font-size:20px;color:var(--t3);cursor:pointer}
+.modal-body{padding:20px}
+.modal-footer{padding:16px 20px;border-top:1px solid var(--bd);display:flex;gap:12px;justify-content:flex-end}
+.form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.color-input{display:flex;gap:8px;align-items:center}
+.color-preview{width:36px;height:36px;border-radius:6px;border:1px solid var(--bd);cursor:pointer;flex-shrink:0}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--bd);border-radius:8px;min-height:44px;cursor:text}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#FFF0EB;color:var(--p);border-radius:4px;font-size:13px}
+.tag-chip i{cursor:pointer;opacity:.6;font-size:10px}
+.tag-chip i:hover{opacity:1}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(0,0,0,.8);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:2000;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty-state i{font-size:48px;margin-bottom:16px;opacity:.5}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:20px}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.bar{width:100%;background:linear-gradient(to top,var(--p),var(--pl));border-radius:4px 4px 0 0;min-height:4px;transition:height .5s}
+.bar-label{font-size:11px;color:var(--t3)}
+.bar-value{font-size:12px;font-weight:600}
+@media(max-width:768px){.sidebar{display:none}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="login-wrap" id="loginPage">
+<div class="login-box">
+<div class="login-logo"><h1>考研网盘云群</h1><p>管理后台</p></div>
+<div class="form-group"><label class="form-label">用户名</label><input type="text" class="form-input" id="loginUsername" placeholder="请输入用户名" autocomplete="off"></div>
+<div class="form-group"><label class="form-label">密码</label><input type="password" class="form-input" id="loginPassword" placeholder="请输入密码"></div>
+<button class="btn btn-p btn-block" onclick="doLogin()">登 录</button>
+</div>
+</div>
+
+<div class="layout" id="adminPanel" style="display:none;">
+<div class="sidebar">
+<div class="sidebar-header"><div class="sidebar-logo">考研云群</div></div>
+<div class="sidebar-nav">
+<div class="nav-item active" onclick="switchPage('dashboard')"><i class="fas fa-chart-line"></i>数据面板</div>
+<div class="nav-item" onclick="switchPage('products')"><i class="fas fa-box"></i>商品管理</div>
+<div class="nav-item" onclick="switchPage('orders')"><i class="fas fa-receipt"></i>订单管理</div>
+<div class="nav-item" onclick="switchPage('autoShip')"><i class="fas fa-paper-plane"></i>自动发货</div>
+<div class="nav-item" onclick="switchPage('settings')"><i class="fas fa-cog"></i>店铺设置</div>
+<div class="nav-item" onclick="switchPage('accounts')"><i class="fas fa-users-cog"></i>子账号管理</div>
+</div>
+</div>
+<div class="main">
+<div class="topbar">
+<div class="page-title" id="topbarTitle">数据面板</div>
+<div class="user-info">
+<span id="adminNickname">管理员</span>
+<div class="avatar" id="adminAvatar">A</div>
+<button class="btn btn-sm btn-d" onclick="logout()">退出</button>
+</div>
+</div>
+
+<div id="page-dashboard">
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon or"><i class="fas fa-shopping-cart"></i></div><div class="stat-value" id="statTotalOrders">0</div><div class="stat-label">总订单数</div></div>
+<div class="stat-card"><div class="stat-icon gr"><i class="fas fa-dollar-sign"></i></div><div class="stat-value" id="statTotalRevenue">¥0</div><div class="stat-label">总收入</div></div>
+<div class="stat-card"><div class="stat-icon or"><i class="fas fa-calendar-day"></i></div><div class="stat-value" id="statTodayOrders">0</div><div class="stat-label">今日订单</div></div>
+<div class="stat-card"><div class="stat-icon gr"><i class="fas fa-coins"></i></div><div class="stat-value" id="statTodayRevenue">¥0</div><div class="stat-label">今日收入</div></div>
+</div>
+<div class="card"><div class="card-title"><i class="fas fa-chart-bar"></i>近7天订单趋势</div><div class="bar-chart" id="weekChart"></div></div>
+</div>
+
+<div id="page-products" style="display:none;">
+<div class="page-header"><div class="page-title">商品管理</div><button class="btn btn-p" onclick="openProductModal()"><i class="fas fa-plus"></i>添加商品</button></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>商品</th><th>价格</th><th>库存</th><th>状态</th><th>排序</th><th>操作</th></tr></thead><tbody id="productsTbody"></tbody></table></div></div>
+</div>
+
+<div id="page-orders" style="display:none;">
+<div class="page-header"><div class="page-title">订单管理</div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>订单号</th><th>商品</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody id="ordersTbody"></tbody></table></div></div>
+</div>
+
+<div id="page-autoShip" style="display:none;">
+<div class="page-header"><div class="page-title">自动发货内容</div><button class="btn btn-p" onclick="openAutoShipModal()"><i class="fas fa-plus"></i>添加规则</button></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>商品</th><th>发货内容</th><th>操作</th></tr></thead><tbody id="autoShipTbody"></tbody></table></div></div>
+</div>
+
+<div id="page-settings" style="display:none;">
+<div class="page-header"><div class="page-title">店铺设置</div></div>
+<div class="card"><div class="card-title"><i class="fas fa-store"></i>基本信息</div>
+<div class="form-group"><label class="form-label">店铺名称</label><input type="text" class="form-input" id="cfgShopName" placeholder="请输入店铺名称"></div>
+<div class="form-group"><label class="form-label">店铺公告</label><textarea class="form-input" id="cfgNotice" rows="2" placeholder="店铺公告"></textarea></div>
+<div class="form-group"><label class="form-label">客服微信</label><input type="text" class="form-input" id="cfgWechat" placeholder="客服微信"></div>
+<div class="form-group"><label class="form-label">自动回复</label><textarea class="form-input" id="cfgAutoReply" rows="2" placeholder="自动回复内容"></textarea></div>
+<button class="btn btn-p" onclick="saveSettings()"><i class="fas fa-save"></i>保存设置</button>
+</div>
+<div class="card"><div class="card-title"><i class="fas fa-key"></i>修改密码</div>
+<div class="form-group"><label class="form-label">原密码</label><input type="password" class="form-input" id="oldPassword" placeholder="请输入原密码"></div>
+<div class="form-group"><label class="form-label">新密码</label><input type="password" class="form-input" id="newPassword" placeholder="请输入新密码"></div>
+<button class="btn btn-p" onclick="changePassword()"><i class="fas fa-key"></i>修改密码</button>
+</div>
+</div>
+
+<div id="page-accounts" style="display:none;">
+<div class="page-header"><div class="page-title">子账号管理</div><button class="btn btn-p" onclick="openAccountModal()"><i class="fas fa-user-plus"></i>添加账号</button></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>用户名</th><th>昵称</th><th>角色</th><th>最后登录</th><th>操作</th></tr></thead><tbody id="accountsTbody"></tbody></table></div></div>
+</div>
+</div>
+</div>
+
+<!-- 商品弹窗 -->
+<div class="modal-overlay" id="productModal">
+<div class="modal">
+<div class="modal-header"><div class="modal-title" id="productModalTitle">添加商品</div><button class="modal-close" onclick="closeProductModal()">&times;</button></div>
+<div class="modal-body">
+<input type="hidden" id="productId">
+<div class="form-row">
+<div class="form-group"><label class="form-label">商品名称 *</label><input type="text" class="form-input" id="productTitle" placeholder="如：27考研网盘云群"></div>
+<div class="form-group"><label class="form-label">副标题</label><input type="text" class="form-input" id="productSubtitle" placeholder="如：全程更新"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">价格(元) *</label><input type="number" class="form-input" id="productPrice" placeholder="19.90" step="0.01"></div>
+<div class="form-group"><label class="form-label">划线价(元)</label><input type="number" class="form-input" id="productOriginalPrice" placeholder="99.00" step="0.01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label class="form-label">库存</label><input type="number" class="form-input" id="productStock" value="999"></div>
+<div class="form-group"><label class="form-label">排序</label><input type="number" class="form-input" id="productSort" value="0"></div>
+</div>
+<div class="form-group">
+<label class="form-label">封面颜色</label>
+<div class="color-input">
+<input type="color" class="color-preview" id="productColorPreview" value="#FF6B35" onchange="document.getElementById('productCoverColor').value=this.value">
+<input type="text" class="form-input" id="productCoverColor" value="#FF6B35" style="flex:1;" onchange="document.getElementById('productColorPreview').value=this.value">
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">标签（回车添加）</label>
+<div class="tag-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+<input type="text" id="tagInput" placeholder="输入后回车添加标签" style="border:none;outline:none;flex:1;min-width:100px;font-size:13px;">
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">权益说明</label>
+<div id="benefitsWrap"><input type="text" class="form-input" id="benefit0" placeholder="如：📚 27公共课全年" style="margin-bottom:8px;"></div>
+<button class="btn btn-sm btn-d" onclick="addBenefitRow()" style="margin-top:4px;"><i class="fas fa-plus"></i>添加一行</button>
+</div>
+<div class="form-group"><label class="form-label">状态</label>
+<select class="form-input" id="productStatus"><option value="active">上架</option><option value="inactive">下架</option></select>
+</div>
+</div>
+<div class="modal-footer"><button class="btn btn-d" onclick="closeProductModal()">取消</button><button class="btn btn-p" onclick="saveProduct()">保存</button></div>
+</div>
+</div>
+
+<!-- 子账号弹窗 -->
+<div class="modal-overlay" id="accountModal">
+<div class="modal">
+<div class="modal-header"><div class="modal-title" id="accountModalTitle">添加账号</div><button class="modal-close" onclick="closeAccountModal()">&times;</button></div>
+<div class="modal-body">
+<input type="hidden" id="accountId">
+<div class="form-group"><label class="form-label">用户名 *</label><input type="text" class="form-input" id="accountUsername" placeholder="登录用户名"></div>
+<div class="form-group"><label class="form-label">昵称</label><input type="text" class="form-input" id="accountNick" placeholder="显示名称"></div>
+<div class="form-group"><label class="form-label">密码 *</label><input type="password" class="form-input" id="accountPassword" placeholder="登录密码"></div>
+<div class="form-group"><label class="form-label">角色权限</label>
+<select class="form-input" id="accountRole">
+<option value="operator">运营（管理商品/订单）</option>
+<option value="customer">客服（仅查看）</option>
+<option value="admin">管理员（全部）</option>
+</select>
+</div>
+</div>
+<div class="modal-footer"><button class="btn btn-d" onclick="closeAccountModal()">取消</button><button class="btn btn-p" onclick="saveAccount()">保存</button></div>
+</div>
+</div>
+
+<!-- 自动发货弹窗 -->
+<div class="modal-overlay" id="autoShipModal">
+<div class="modal">
+<div class="modal-header"><div class="modal-title">添加发货规则</div><button class="modal-close" onclick="closeAutoShipModal()">&times;</button></div>
+<div class="modal-body">
+<input type="hidden" id="autoShipId">
+<div class="form-group"><label class="form-label">关联商品</label>
+<select class="form-input" id="autoShipProduct"><option value="">通用规则（所有商品）</option></select>
+</div>
+<div class="form-group"><label class="form-label">发货内容</label><textarea class="form-input" id="autoShipContent" rows="6" placeholder="购买成功后自动发送的内容，支持换行"></textarea></div>
+</div>
+<div class="modal-footer"><button class="btn btn-d" onclick="closeAutoShipModal()">取消</button><button class="btn btn-p" onclick="saveAutoShip()">保存</button></div>
+</div>
+</div>
+
+<!-- 发货弹窗 -->
+<div class="modal-overlay" id="shipModal">
+<div class="modal">
+<div class="modal-header"><div class="modal-title">订单发货</div><button class="modal-close" onclick="closeShipModal()">&times;</button></div>
+<div class="modal-body">
+<input type="hidden" id="shipOrderId">
+<div class="form-group"><label class="form-label">发货内容</label><textarea class="form-input" id="shipContent" rows="5" placeholder="输入发货信息（网盘链接、群号等）"></textarea></div>
+</div>
+<div class="modal-footer"><button class="btn btn-d" onclick="closeShipModal()">取消</button><button class="btn btn-s" onclick="confirmShip()">确认发货</button></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FF6B35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>考研网盘云群</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-light: #FF8C42;
+      --primary-dark: #E85D04;
+      --secondary: #FFFAF5;
+      --text: #1A1A1A;
+      --text-secondary: #666666;
+      --text-light: #999999;
+      --border: #F0F0F0;
+      --bg: #F7F7F7;
+      --white: #FFFFFF;
+      --success: #07C160;
+      --warning: #FFB800;
+      --error: #FF4D4F;
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --header-height: 44px;
+      --tabbar-height: 56px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    .stagger-1 { animation-delay: 0.05s; opacity: 0; }
+    .stagger-2 { animation-delay: 0.1s; opacity: 0; }
+    .stagger-3 { animation-delay: 0.15s; opacity: 0; }
+    .stagger-4 { animation-delay: 0.2s; opacity: 0; }
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--header-height);
+      background: var(--white); display: flex; align-items: center; justify-content: center;
+      z-index: 100; border-bottom: 1px solid var(--border);
+    }
+    .header-title { font-size: 17px; font-weight: 600; color: var(--text); }
+    .page { display: none; min-height: 100vh; padding-top: var(--header-height); padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom)); }
+    .page.active { display: block; }
+    .tabbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--tabbar-height) + var(--safe-bottom));
+      background: var(--white); display: flex; align-items: flex-start; padding-bottom: var(--safe-bottom);
+      z-index: 100; border-top: 1px solid var(--border);
+    }
+    .tabbar::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--border); }
+    .tabbar-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 0;
+      color: var(--text-light); cursor: pointer; transition: all 0.2s;
+      background: none; border: none; font-size: inherit;
+    }
+    .tabbar-item.active { color: var(--primary); }
+    .tabbar-item i { font-size: 22px; margin-bottom: 2px; transition: transform 0.2s; }
+    .tabbar-item.active i { transform: scale(1.1); }
+    .tabbar-item span { font-size: 10px; }
+    .shop-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      padding: 20px 16px; color: white; position: relative; overflow: hidden;
+    }
+    .shop-banner::before { content: ''; position: absolute; top: -50%; right: -30%; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+    .shop-banner::after { content: ''; position: absolute; bottom: -30%; left: -20%; width: 150px; height: 150px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+    .shop-name { font-size: 22px; font-weight: 700; margin-bottom: 6px; position: relative; z-index: 1; }
+    .shop-notice { font-size: 13px; opacity: 0.95; position: relative; z-index: 1; }
+    .product-section { padding: 16px; }
+    .section-title { font-size: 17px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ''; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .product-card {
+      background: var(--white); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s; cursor: pointer;
+    }
+    .product-card:active { transform: scale(0.98); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .product-cover { height: 100px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .product-cover-icon { font-size: 40px; opacity: 0.3; position: absolute; right: 10px; bottom: 5px; }
+    .product-tags { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+    .product-tag { padding: 2px 6px; font-size: 10px; border-radius: 4px; background: rgba(255,255,255,0.9); color: var(--primary); font-weight: 500; }
+    .product-info { padding: 12px; }
+    .product-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .product-subtitle { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+    .product-benefits { margin-bottom: 10px; }
+    .product-benefit { font-size: 11px; color: var(--text-secondary); padding-left: 12px; position: relative; margin-bottom: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .product-benefit::before { content: '★'; position: absolute; left: 0; color: var(--primary); font-size: 8px; top: 2px; }
+    .product-price-row { display: flex; align-items: baseline; justify-content: space-between; }
+    .product-price { color: var(--primary); font-size: 18px; font-weight: 700; }
+    .product-price::before { content: '¥'; font-size: 12px; font-weight: 500; }
+    .product-original-price { color: var(--text-light); font-size: 12px; text-decoration: line-through; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
+    .modal-overlay.show { display: block; opacity: 1; }
+    .modal { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-radius: 20px 20px 0 0; max-height: 85vh; z-index: 201; transform: translateY(100%); transition: transform 0.3s ease-out; }
+    .modal.show { transform: translateY(0); }
+    .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto; }
+    .modal-header { padding: 0 16px 16px; border-bottom: 1px solid var(--border); }
+    .modal-product { display: flex; gap: 12px; }
+    .modal-product-cover { width: 80px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-product-icon { font-size: 36px; opacity: 0.3; }
+    .modal-product-info { flex: 1; }
+    .modal-product-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+    .modal-product-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+    .modal-product-price { color: var(--primary); font-size: 24px; font-weight: 700; }
+    .modal-product-price::before { content: '¥'; font-size: 14px; }
+    .modal-body { padding: 16px; max-height: calc(85vh - 200px); overflow-y: auto; }
+    .modal-section { margin-bottom: 16px; }
+    .modal-section-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .modal-benefit { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; font-size: 13px; color: var(--text-secondary); }
+    .modal-benefit i { color: var(--primary); margin-top: 2px; }
+    .modal-remark { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; resize: none; outline: none; font-family: inherit; }
+    .modal-remark:focus { border-color: var(--primary); }
+    .modal-footer { padding: 12px 16px calc(12px + var(--safe-bottom)); border-top: 1px solid var(--border); display: flex; gap: 12px; }
+    .modal-btn { flex: 1; padding: 14px; border-radius: 24px; font-size: 16px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+    .modal-btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white; }
+    .modal-btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+    .modal-btn-secondary { background: var(--bg); color: var(--text); }
+    .success-modal .modal-body { text-align: center; padding: 24px 16px; }
+    .success-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--success) 0%, #06B16D 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .success-icon i { font-size: 40px; color: white; }
+    .success-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .success-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; }
+    .success-content { background: var(--bg); border-radius: 12px; padding: 16px; text-align: left; font-size: 14px; line-height: 1.8; white-space: pre-wrap; color: var(--text-secondary); }
+    .profile-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); padding: 24px 16px 40px; color: white; position: relative; }
+    .profile-avatar { width: 72px; height: 72px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; border: 3px solid rgba(255,255,255,0.3); }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .profile-avatar .owl-icon { font-size: 40px; }
+    .profile-name { font-size: 18px; font-weight: 600; text-align: center; }
+    .orders-section { margin: -24px 12px 12px; background: var(--white); border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .orders-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .orders-title { font-size: 16px; font-weight: 600; }
+    .orders-list { display: flex; flex-direction: column; gap: 12px; }
+    .order-card { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border-radius: 10px; }
+    .order-cover { width: 50px; height: 50px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .order-info { flex: 1; min-width: 0; }
+    .order-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-meta { font-size: 12px; color: var(--text-light); }
+    .order-status { font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 12px; }
+    .order-status.pending { background: #FFF7E6; color: #FA8C16; }
+    .order-status.paid, .order-status.shipped { background: #E6F7EF; color: var(--success); }
+    .order-status.completed { background: var(--bg); color: var(--text-secondary); }
+    .empty-orders { text-align: center; padding: 32px 16px; color: var(--text-light); }
+    .empty-orders i { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-orders p { font-size: 14px; }
+    .menu-section { margin: 12px; }
+    .menu-list { background: var(--white); border-radius: 12px; overflow: hidden; }
+    .menu-item { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: var(--bg); }
+    .menu-item i { font-size: 20px; margin-right: 12px; color: var(--primary); }
+    .menu-item span { flex: 1; font-size: 15px; }
+    .menu-item .fa-chevron-right { font-size: 14px; color: var(--text-light); margin: 0; }
+    .loading { display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 300; opacity: 0; transition: all 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <span class="header-title" id="pageTitle">考研网盘云群</span>
+    </header>
+
+    <!-- 店铺首页 -->
+    <div class="page active" id="shopPage">
+      <div class="shop-banner fade-in">
+        <div class="shop-name" id="shopName">📚 考研网盘云群</div>
+        <div class="shop-notice" id="shopNotice">🎓 专注考研资源，助你一战成硕！</div>
+      </div>
+      <div class="product-section">
+        <div class="section-title">精选课程</div>
+        <div class="product-grid" id="productList">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 个人中心 -->
+    <div class="page" id="profilePage">
+      <div class="profile-header fade-in">
+        <div class="profile-avatar">
+          <svg class="owl-icon" viewBox="0 0 100 100" fill="white">
+            <ellipse cx="50" cy="55" rx="35" ry="30"/>
+            <circle cx="35" cy="50" r="12" fill="#1a1a1a"/>
+            <circle cx="65" cy="50" r="12" fill="#1a1a1a"/>
+            <circle cx="38" cy="47" r="5" fill="white"/>
+            <circle cx="68" cy="47" r="5" fill="white"/>
+            <path d="M40 70 Q50 78 60 70" stroke="#1a1a1a" stroke-width="3" fill="none"/>
+            <ellipse cx="25" cy="25" rx="15" ry="20" fill="white" opacity="0.9"/>
+            <ellipse cx="75" cy="25" rx="15" ry="20" fill="white" opacity="0.9"/>
+            <ellipse cx="25" cy="25" rx="10" ry="14" fill="#FFB800"/>
+            <ellipse cx="75" cy="25" rx="10" ry="14" fill="#FFB800"/>
+          </svg>
+        </div>
+        <div class="profile-name">考研学子</div>
+      </div>
+      <div class="orders-section fade-in stagger-1">
+        <div class="orders-header">
+          <span class="orders-title">📋 我的订单</span>
+        </div>
+        <div class="orders-list" id="ordersList">
+          <div class="empty-orders"><i class="fas fa-shopping-bag"></i><p>暂无订单记录</p></div>
+        </div>
+      </div>
+      <div class="menu-section fade-in stagger-2">
+        <div class="menu-list">
+          <div class="menu-item" onclick="showToast('功能开发中')"><i class="fas fa-headset"></i><span>联系客服</span><i class="fas fa-chevron-right"></i></div>
+          <div class="menu-item" onclick="window.open('/admin','_blank')"><i class="fas fa-cog"></i><span>商家管理</span><i class="fas fa-chevron-right"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tabbar">
+      <button class="tabbar-item active" onclick="switchTab('shop')"><i class="fas fa-store"></i><span>店铺首页</span></button>
+      <button class="tabbar-item" onclick="switchTab('profile')"><i class="fas fa-user"></i><span>个人中心</span></button>
+    </div>
+
+    <!-- 商品详情弹窗 -->
+    <div class="modal-overlay" id="productModal" onclick="closeProductModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div class="modal-product">
+            <div class="modal-product-cover" id="modalCover"><i class="fas fa-book modal-product-icon" style="color:white;"></i></div>
+            <div class="modal-product-info">
+              <div class="modal-product-title" id="modalTitle"></div>
+              <div class="modal-product-subtitle" id="modalSubtitle"></div>
+              <div class="modal-product-price" id="modalPrice"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-section"><div class="modal-section-title">🎁 权益保障</div><div id="modalBenefits"></div></div>
+          <div class="modal-section"><div class="modal-section-title">备注（选填）</div><textarea class="modal-remark" id="modalRemark" rows="2" placeholder="如有特殊需求，请在此说明..."></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn modal-btn-secondary" onclick="closeProductModal()">取消</button>
+          <button class="modal-btn modal-btn-primary" onclick="createOrder()">立即购买</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 支付成功弹窗 -->
+    <div class="modal-overlay success-modal" id="successModal" onclick="closeSuccessModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <div class="modal-body">
+          <div class="success-icon"><i class="fas fa-check"></i></div>
+          <div class="success-title">🎉 购买成功</div>
+          <div class="success-desc">感谢您的支持，祝您考研顺利！</div>
+          <div class="success-content" id="shipContent"></div>
+        </div>
+        <div class="modal-footer"><button class="modal-btn modal-btn-primary" onclick="closeSuccessModal()">我知道了</button></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    let products = [], currentProduct = null, orders = [];
+    const API_BASE = '/api';
+
+    document.addEventListener('DOMContentLoaded', () => { loadShopConfig(); loadProducts(); loadOrders(); });
+
+    async function loadShopConfig() {
+      try {
+        const res = await fetch(`${API_BASE}/config`);
+        const data = await res.json();
+        if (data.code === 200) {
+          if (data.data.shop_name) {
+            document.getElementById('shopName').textContent = '📚 ' + data.data.shop_name;
+            document.title = data.data.shop_name;
+          }
+          if (data.data.notice) document.getElementById('shopNotice').textContent = data.data.notice;
+        }
+      } catch (e) { console.log('加载配置失败'); }
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${API_BASE}/products`);
+        const data = await res.json();
+        if (data.code === 200) { products = data.data; renderProducts(); }
+      } catch (e) { document.getElementById('productList').innerHTML = '<div class="empty-orders"><i class="fas fa-exclamation-circle"></i><p>加载失败</p></div>'; }
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productList');
+      if (products.length === 0) { container.innerHTML = '<div class="empty-orders"><i class="fas fa-box-open"></i><p>暂无商品</p></div>'; return; }
+      container.innerHTML = products.map((p, i) => `
+        <div class="product-card fade-in stagger-${(i % 4) + 1}" onclick="showProductDetail(${p.id})">
+          <div class="product-cover" style="background: linear-gradient(135deg, ${p.cover_color} 0%, ${adjustColor(p.cover_color, 20)} 100%);">
+            <div class="product-tags">${(p.tags || []).slice(0, 2).map(t => `<span class="product-tag">${t}</span>`).join('')}</div>
+            <i class="fas fa-graduation-cap product-cover-icon" style="color:white;"></i>
+          </div>
+          <div class="product-info">
+            <div class="product-title">${p.title}</div>
+            <div class="product-subtitle">${p.subtitle || ''}</div>
+            <div class="product-benefits">${(p.benefits || []).slice(0, 2).map(b => `<div class="product-benefit">${b}</div>`).join('')}</div>
+            <div class="product-price-row"><span class="product-price">${p.price}</span>${p.original_price ? `<span class="product-original-price">¥${p.original_price}</span>` : ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adjustColor(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+      const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+      const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+      return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+
+    function showProductDetail(id) {
+      currentProduct = products.find(p => p.id === id);
+      if (!currentProduct) return;
+      const modal = document.getElementById('productModal');
+      document.getElementById('modalCover').style.background = `linear-gradient(135deg, ${currentProduct.cover_color} 0%, ${adjustColor(currentProduct.cover_color, 20)} 100%)`;
+      document.getElementById('modalTitle').textContent = currentProduct.title;
+      document.getElementById('modalSubtitle').textContent = currentProduct.subtitle || '';
+      document.getElementById('modalPrice').textContent = currentProduct.price;
+      document.getElementById('modalRemark').value = '';
+      document.getElementById('modalBenefits').innerHTML = (currentProduct.benefits || []).map(b => `<div class="modal-benefit"><i class="fas fa-check-circle"></i><span>${b}</span></div>`).join('');
+      modal.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() { document.getElementById('productModal').classList.remove('show'); document.body.style.overflow = ''; }
+
+    async function createOrder() {
+      if (!currentProduct) return;
+      const remark = document.getElementById('modalRemark').value;
+      try {
+        const createRes = await fetch(`${API_BASE}/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product_id: currentProduct.id, remark }) });
+        const createData = await createRes.json();
+        if (createData.code !== 200) { showToast(createData.msg || '创建订单失败'); return; }
+        const payRes = await fetch(`${API_BASE}/orders/${createData.data.order_no}/pay`, { method: 'POST' });
+        const payData = await payRes.json();
+        closeProductModal();
+        if (payData.code === 200) {
+          document.getElementById('shipContent').textContent = payData.data.ship_content;
+          document.getElementById('successModal').classList.add('show');
+          document.body.style.overflow = 'hidden';
+          loadOrders();
+        } else { showToast(payData.msg || '支付失败'); }
+      } catch (e) { showToast('网络错误，请重试'); }
+    }
+
+    function closeSuccessModal() { document.getElementById('successModal').classList.remove('show'); document.body.style.overflow = ''; }
+
+    async function loadOrders() {
+      try {
+        const res = await fetch(`${API_BASE}/my/orders`);
+        const data = await res.json();
+        if (data.code === 200) { orders = data.data; renderOrders(); }
+      } catch (e) { console.log('加载订单失败'); }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+      if (orders.length === 0) { container.innerHTML = '<div class="empty-orders"><i class="fas fa-shopping-bag"></i><p>暂无订单记录</p></div>'; return; }
+      container.innerHTML = orders.map(o => {
+        const statusMap = { pending: '待支付', paid: '已支付', shipped: '已发货', completed: '已完成', refunded: '已退款' };
+        return `
+          <div class="order-card">
+            <div class="order-cover" style="background: ${o.cover_color || '#FF6B35'};"><i class="fas fa-book" style="color:white;opacity:0.6;"></i></div>
+            <div class="order-info">
+              <div class="order-title">${o.product_title || '商品'}</div>
+              <div class="order-meta">${o.created_at ? o.created_at.slice(0, 16) : ''} · ¥${o.total_fee}</div>
+            </div>
+            <span class="order-status ${o.status}">${statusMap[o.status] || o.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tabbar-item').forEach(t => t.classList.remove('active'));
+      if (tab === 'shop') { document.getElementById('shopPage').classList.add('active'); document.querySelectorAll('.tabbar-item')[0].classList.add('active'); }
+      else { document.getElementById('profilePage').classList.add('active'); document.querySelectorAll('.tabbar-item')[1].classList.add('active'); }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
